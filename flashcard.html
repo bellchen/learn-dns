@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闪卡复习 - 云解析DNS知识工坊</title>
+  <meta name="description" content="闪卡模式快速复习云解析DNS知识点">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">🌐 云解析DNS知识工坊</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link active">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flashcard-page">
+    <div class="flashcard-container">
+      <div class="flashcard-progress">
+        <span id="progressText">1 / 320</span>
+        <span id="masteredText">已掌握: 0</span>
+      </div>
+
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-inner">
+          <div class="flashcard-front">
+            <div class="flashcard-origin" id="frontOrigin">-</div>
+            <div class="flashcard-root" id="frontRoot">-</div>
+            <div class="flashcard-meaning" id="frontMeaning">-</div>
+            <div class="flashcard-hint">点击翻转查看详情</div>
+          </div>
+          <div class="flashcard-back">
+            <div class="flashcard-root" id="backRoot">-</div>
+            <div class="flashcard-description" id="backDescription">-</div>
+            <div class="flashcard-examples" id="backExamples"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard-actions">
+        <button class="btn btn-secondary" onclick="prevCard()">← 上一张</button>
+        <button class="btn btn-primary" id="masterBtn" onclick="toggleMastered()">标记为已掌握</button>
+        <button class="btn btn-secondary" onclick="nextCard()">下一张 →</button>
+      </div>
+
+      <div class="flashcard-shortcuts">
+        <span>← → 切换卡片</span>
+        <span>空格 翻转</span>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { WordRoots } from './js/wordData.js';
+    import { StorageManager } from './js/storage.js';
+
+    let currentIndex = 0;
+
+    function showFeedback(message, isSuccess) {
+      const toast = document.createElement('div');
+      toast.className = `feedback-toast ${isSuccess ? 'success' : 'error'}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 3000);
+    }
+
+    function loadCard(index) {
+      if (index < 0 || index >= WordRoots.length) return;
+      const root = WordRoots[index];
+      currentIndex = index;
+
+      const card = document.getElementById('flashcard');
+      if (card) card.classList.remove('flipped');
+
+      const frontRoot = document.getElementById('frontRoot');
+      const frontMeaning = document.getElementById('frontMeaning');
+      const frontOrigin = document.getElementById('frontOrigin');
+      const backRoot = document.getElementById('backRoot');
+      const backDescription = document.getElementById('backDescription');
+      const progressText = document.getElementById('progressText');
+
+      if (frontRoot) frontRoot.textContent = root.root;
+      if (frontMeaning) frontMeaning.textContent = root.meaning;
+      if (frontOrigin) frontOrigin.textContent = root.origin;
+      if (backRoot) backRoot.textContent = root.root;
+      if (backDescription) backDescription.textContent = root.description;
+      if (progressText) progressText.textContent = (index + 1) + ' / ' + WordRoots.length;
+
+      const backExamples = document.getElementById('backExamples');
+      if (backExamples) {
+        backExamples.innerHTML = '';
+        root.examples.forEach(ex => {
+          const div = document.createElement('div');
+          div.className = 'flashcard-example-item';
+          const word = document.createElement('strong');
+          word.textContent = ex.word;
+          const text = document.createElement('span');
+          text.textContent = ' — ' + ex.meaning;
+          div.appendChild(word);
+          div.appendChild(text);
+          backExamples.appendChild(div);
+        });
+      }
+
+      updateMasterBtn();
+      updateMasteredCount();
+    }
+
+    function updateMasterBtn() {
+      const btn = document.getElementById('masterBtn');
+      if (!btn) return;
+      const progress = StorageManager.getProgress();
+      const isMastered = progress.masteredRoots.includes(WordRoots[currentIndex].id);
+      btn.textContent = isMastered ? '✓ 已掌握' : '标记为已掌握';
+      btn.classList.toggle('mastered', isMastered);
+    }
+
+    function updateMasteredCount() {
+      const el = document.getElementById('masteredText');
+      if (!el) return;
+      const progress = StorageManager.getProgress();
+      el.textContent = '已掌握: ' + progress.masteredRoots.length;
+    }
+
+    window.flipCard = function() {
+      const card = document.getElementById('flashcard');
+      if (card) card.classList.toggle('flipped');
+    };
+
+    window.prevCard = function() {
+      if (currentIndex > 0) loadCard(currentIndex - 1);
+    };
+
+    window.nextCard = function() {
+      if (currentIndex < WordRoots.length - 1) loadCard(currentIndex + 1);
+    };
+
+    window.toggleMastered = function() {
+      const rootId = WordRoots[currentIndex].id;
+      const progress = StorageManager.getProgress();
+      if (progress.masteredRoots.includes(rootId)) {
+        StorageManager.unmarkRootAsMastered(rootId);
+        showFeedback('已取消掌握标记', false);
+      } else {
+        StorageManager.markRootAsMastered(rootId);
+        showFeedback('✓ 已标记为掌握', true);
+      }
+      updateMasterBtn();
+      updateMasteredCount();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') window.prevCard();
+      if (e.key === 'ArrowRight') window.nextCard();
+      if (e.key === ' ') { e.preventDefault(); window.flipCard(); }
+    });
+
+    loadCard(0);
+  </script>
+</body>
+</html>

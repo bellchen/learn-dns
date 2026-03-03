@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://learn-dns.vercel.app/sitemap.xml

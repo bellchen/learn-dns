@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知识索引 - 云解析DNS知识工坊</title>
+  <meta name="description" content="云解析DNS全部320个知识点索引，支持搜索和分类筛选">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">🌐 云解析DNS知识工坊</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link active">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="roots-page">
+    <div class="roots-container">
+      <div class="roots-header">
+        <h1 class="roots-title">知识索引</h1>
+        <div class="roots-count" id="rootsCount">共 320 个知识点</div>
+      </div>
+
+      <div class="roots-filters">
+        <input type="text" class="roots-search" id="searchInput" placeholder="搜索知识点..." oninput="handleSearch()">
+        <select class="roots-select" id="filterSelect" onchange="handleFilter()">
+          <option value="all">全部分类</option>
+        </select>
+      </div>
+
+      <div class="roots-grid" id="rootsGrid"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { WordRoots } from './js/wordData.js';
+    import { StorageManager } from './js/storage.js';
+
+    function initFilters() {
+      const origins = [...new Set(WordRoots.map(r => r.origin))];
+      const select = document.getElementById('filterSelect');
+      if (!select) return;
+      origins.forEach(origin => {
+        const option = document.createElement('option');
+        option.value = origin;
+        option.textContent = origin;
+        select.appendChild(option);
+      });
+    }
+
+    function renderRoots(roots) {
+      const container = document.getElementById('rootsGrid');
+      if (!container) return;
+
+      const progress = StorageManager.getProgress();
+      const masteredIds = new Set(progress.masteredRoots);
+
+      container.innerHTML = '';
+
+      roots.forEach(root => {
+        const card = document.createElement('div');
+        const isMastered = masteredIds.has(root.id);
+        card.className = 'root-card' + (isMastered ? ' mastered' : '');
+        card.onclick = () => { window.location.href = 'root-detail.html?id=' + root.id; };
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'root-name';
+        nameDiv.textContent = root.root;
+
+        const meaningDiv = document.createElement('div');
+        meaningDiv.className = 'root-meaning';
+        meaningDiv.textContent = root.meaning;
+
+        const originDiv = document.createElement('div');
+        originDiv.className = 'root-origin';
+        originDiv.textContent = root.origin;
+
+        card.appendChild(nameDiv);
+        card.appendChild(meaningDiv);
+        card.appendChild(originDiv);
+
+        if (isMastered) {
+          const badge = document.createElement('span');
+          badge.className = 'mastered-badge';
+          badge.textContent = '✓ 已掌握';
+          card.appendChild(badge);
+        }
+
+        container.appendChild(card);
+      });
+
+      const countEl = document.getElementById('rootsCount');
+      if (countEl) countEl.textContent = '共 ' + roots.length + ' 个知识点';
+    }
+
+    function getFilteredRoots() {
+      const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const origin = document.getElementById('filterSelect')?.value || 'all';
+
+      return WordRoots.filter(root => {
+        const matchSearch = !query ||
+          root.root.toLowerCase().includes(query) ||
+          root.meaning.toLowerCase().includes(query) ||
+          root.origin.toLowerCase().includes(query);
+        const matchFilter = origin === 'all' || root.origin === origin;
+        return matchSearch && matchFilter;
+      });
+    }
+
+    window.handleSearch = function() {
+      renderRoots(getFilteredRoots());
+    };
+
+    window.handleFilter = function() {
+      renderRoots(getFilteredRoots());
+    };
+
+    initFilters();
+    renderRoots(WordRoots);
+  </script>
+</body>
+</html>

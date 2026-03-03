@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知识点详情 - 云解析DNS知识工坊</title>
+  <meta name="description" content="云解析DNS知识点详细解析，包含示例和测验">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">🌐 云解析DNS知识工坊</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="detail-page">
+    <div class="detail-container">
+      <div class="detail-header">
+        <a href="roots.html" class="detail-back">← 返回索引</a>
+        <div class="detail-number" id="detailNumber">#1</div>
+      </div>
+
+      <div class="detail-title-section">
+        <h1 class="detail-root" id="detailRoot">-</h1>
+        <div class="detail-origin" id="detailOrigin">-</div>
+        <div class="detail-meaning" id="detailMeaning">-</div>
+      </div>
+
+      <div class="detail-description" id="detailDescription">-</div>
+
+      <div class="detail-section">
+        <h2 class="detail-section-title">应用示例</h2>
+        <div class="detail-examples" id="detailExamples"></div>
+      </div>
+
+      <div class="detail-section">
+        <h2 class="detail-section-title">知识测验</h2>
+        <div class="quiz-container">
+          <div class="quiz-question" id="quizQuestion">-</div>
+          <div class="quiz-options" id="quizOptions"></div>
+        </div>
+      </div>
+
+      <div class="detail-actions">
+        <button class="btn btn-primary" id="masterBtn" onclick="toggleMastered()">标记为已掌握</button>
+        <div class="detail-nav-buttons">
+          <button class="btn btn-secondary" id="prevBtn" onclick="goToPrev()">← 上一个</button>
+          <button class="btn btn-secondary" id="nextBtn" onclick="goToNext()">下一个 →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { WordRoots } from './js/wordData.js';
+    import { StorageManager } from './js/storage.js';
+
+    let currentRoot = null;
+    let currentIndex = 0;
+
+    function showFeedback(message, isSuccess) {
+      const toast = document.createElement('div');
+      toast.className = `feedback-toast ${isSuccess ? 'success' : 'error'}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 3000);
+    }
+
+    function loadDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const id = parseInt(params.get('id'));
+
+      if (!id) {
+        console.warn('No id parameter, redirecting to index');
+        window.location.href = 'roots.html';
+        return;
+      }
+
+      currentIndex = WordRoots.findIndex(r => r.id === id);
+      if (currentIndex === -1) {
+        console.warn('Root not found, redirecting to index');
+        window.location.href = 'roots.html';
+        return;
+      }
+
+      currentRoot = WordRoots[currentIndex];
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const root = currentRoot;
+      document.title = root.root + ' - 云解析DNS知识工坊';
+
+      const detailNumber = document.getElementById('detailNumber');
+      const detailRoot = document.getElementById('detailRoot');
+      const detailOrigin = document.getElementById('detailOrigin');
+      const detailMeaning = document.getElementById('detailMeaning');
+      const detailDescription = document.getElementById('detailDescription');
+
+      if (detailNumber) detailNumber.textContent = '#' + root.id;
+      if (detailRoot) detailRoot.textContent = root.root;
+      if (detailOrigin) detailOrigin.textContent = root.origin;
+      if (detailMeaning) detailMeaning.textContent = root.meaning;
+      if (detailDescription) detailDescription.textContent = root.description;
+
+      renderExamples(root.examples);
+      renderQuiz(root.quiz);
+      updateMasterBtn();
+      updateNavButtons();
+    }
+
+    function renderExamples(examples) {
+      const container = document.getElementById('detailExamples');
+      if (!container) return;
+      container.innerHTML = '';
+
+      examples.forEach(ex => {
+        const card = document.createElement('div');
+        card.className = 'example-card';
+
+        const word = document.createElement('div');
+        word.className = 'example-word';
+        word.textContent = ex.word;
+
+        const meaning = document.createElement('div');
+        meaning.className = 'example-meaning';
+        meaning.textContent = ex.meaning;
+
+        const explanation = document.createElement('div');
+        explanation.className = 'example-explanation';
+        explanation.textContent = ex.explanation;
+
+        card.appendChild(word);
+        card.appendChild(meaning);
+        card.appendChild(explanation);
+        container.appendChild(card);
+      });
+    }
+
+    function renderQuiz(quiz) {
+      const questionEl = document.getElementById('quizQuestion');
+      if (questionEl) questionEl.textContent = quiz.question;
+
+      const optionsContainer = document.getElementById('quizOptions');
+      if (!optionsContainer) return;
+      optionsContainer.innerHTML = '';
+
+      quiz.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.className = 'quiz-option';
+        button.textContent = option;
+        button.onclick = () => checkAnswer(index);
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    function checkAnswer(selectedIndex) {
+      const quiz = currentRoot.quiz;
+      const isCorrect = selectedIndex === quiz.correctAnswer;
+
+      const options = document.querySelectorAll('.quiz-option');
+      options.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === quiz.correctAnswer) {
+          btn.classList.add('correct');
+        } else if (index === selectedIndex && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      if (isCorrect) {
+        setTimeout(() => showFeedback('✓ 回答正确！', true), 300);
+      } else {
+        setTimeout(() => showFeedback('✗ 回答错误，正确答案是：' + quiz.options[quiz.correctAnswer], false), 300);
+      }
+    }
+
+    function updateMasterBtn() {
+      const btn = document.getElementById('masterBtn');
+      if (!btn) return;
+      const progress = StorageManager.getProgress();
+      const isMastered = progress.masteredRoots.includes(currentRoot.id);
+      btn.textContent = isMastered ? '✓ 已掌握（点击取消）' : '标记为已掌握';
+      btn.classList.toggle('mastered', isMastered);
+    }
+
+    function updateNavButtons() {
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      if (prevBtn) prevBtn.disabled = currentIndex <= 0;
+      if (nextBtn) nextBtn.disabled = currentIndex >= WordRoots.length - 1;
+    }
+
+    window.toggleMastered = function() {
+      const progress = StorageManager.getProgress();
+      if (progress.masteredRoots.includes(currentRoot.id)) {
+        StorageManager.unmarkRootAsMastered(currentRoot.id);
+        showFeedback('已取消掌握标记', false);
+      } else {
+        StorageManager.markRootAsMastered(currentRoot.id);
+        showFeedback('✓ 已标记为掌握', true);
+      }
+      updateMasterBtn();
+    };
+
+    window.goToPrev = function() {
+      if (currentIndex > 0) {
+        const prevRoot = WordRoots[currentIndex - 1];
+        window.location.href = 'root-detail.html?id=' + prevRoot.id;
+      }
+    };
+
+    window.goToNext = function() {
+      if (currentIndex < WordRoots.length - 1) {
+        const nextRoot = WordRoots[currentIndex + 1];
+        window.location.href = 'root-detail.html?id=' + nextRoot.id;
+      }
+    };
+
+    loadDetail();
+  </script>
+</body>
+</html>

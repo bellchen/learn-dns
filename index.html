@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云解析DNS知识工坊 - 320个核心知识点</title>
+  <meta name="description" content="从DNS基础协议到腾讯云DNSPod高级功能，全面覆盖域名解析、记录管理、安全防护与最佳实践。320个核心知识点系统学习云解析DNS。">
+  <meta name="keywords" content="云解析DNS,DNSPod,DNS记录,DNSSEC,域名解析,腾讯云,DNS安全">
+  <meta property="og:title" content="云解析DNS知识工坊">
+  <meta property="og:description" content="320个核心知识点，系统掌握云解析DNS，从原理到实战">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="云解析DNS知识工坊">
+  <meta name="twitter:description" content="320个核心知识点，系统掌握云解析DNS">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">🌐 云解析DNS知识工坊</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <span class="hero-line">320个核心知识点</span>
+        <span class="hero-line hero-accent">系统掌握云解析DNS</span>
+        <span class="hero-line">从原理到实战</span>
+      </h1>
+      <p class="hero-subtitle">从DNS基础协议到腾讯云DNSPod高级功能，全面覆盖域名解析、记录管理、安全防护与最佳实践</p>
+
+      <div class="hero-demo" id="heroDemo">
+        <div class="demo-card">
+          <div class="demo-word" id="demoWord">-</div>
+          <div class="demo-breakdown">
+            <span class="demo-root" id="demoRoot">-</span>
+          </div>
+          <div class="demo-meaning" id="demoMeaning">-</div>
+        </div>
+      </div>
+
+      <div class="hero-cta">
+        <a href="learn.html" class="btn btn-primary" id="ctaPrimary">开始学习第一个知识点 →</a>
+        <a href="flashcard.html" class="btn btn-secondary">闪卡复习</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-section">
+    <div class="stats-container">
+      <div class="stat-card">
+        <div class="stat-value">320</div>
+        <div class="stat-label">核心知识点</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">30</div>
+        <div class="stat-label">主题分类</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">10分钟</div>
+        <div class="stat-label">每日学习</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-tagline">像掌握TCP/IP一样精通DNS</div>
+      <p class="footer-description">基于腾讯云云解析DNS产品文档与DNS协议标准，系统梳理320个核心知识点。从DNS基础原理到分线路解析、DNSSEC安全扩展、D监控宕机切换，帮助云计算从业者全面掌握域名解析技术。</p>
+      <div class="footer-links">
+        <a href="learn.html">渐进学习</a>
+        <a href="flashcard.html">闪卡复习</a>
+        <a href="roots.html">知识索引</a>
+        <a href="progress.html">学习进度</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { WordRoots } from './js/wordData.js';
+
+    const examples = WordRoots.slice(0, 5).map(root => {
+      const firstExample = root.examples[0];
+      return {
+        word: root.root,
+        root: root.root,
+        meaning: firstExample ? firstExample.meaning : root.description.substring(0, 30) + '...'
+      };
+    });
+
+    let currentIndex = 0;
+    const demoWord = document.getElementById('demoWord');
+    const demoRoot = document.getElementById('demoRoot');
+    const demoMeaning = document.getElementById('demoMeaning');
+
+    function updateDemo() {
+      if (!demoWord || !demoRoot || !demoMeaning) return;
+      const example = examples[currentIndex];
+      demoWord.textContent = example.word;
+      demoRoot.textContent = example.root;
+      demoMeaning.textContent = example.meaning;
+      currentIndex = (currentIndex + 1) % examples.length;
+    }
+
+    updateDemo();
+    setInterval(updateDemo, 4000);
+  </script>
+</body>
+</html>

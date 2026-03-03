@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>渐进学习 - 云解析DNS知识工坊</title>
+  <meta name="description" content="渐进式学习云解析DNS知识点，从基础到高级逐步掌握">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">🌐 云解析DNS知识工坊</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link active">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="learn-page">
+    <div class="learn-container">
+      <div class="learn-progress">
+        <span id="progressText">1 / 320</span>
+        <div class="learn-progress-bar">
+          <div class="learn-progress-fill" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="learn-card">
+        <div class="learn-header">
+          <span class="learn-origin" id="rootOrigin">-</span>
+          <span class="learn-number" id="rootNumber">#1</span>
+        </div>
+        <h1 class="learn-root" id="rootName">-</h1>
+        <div class="learn-meaning" id="rootMeaning">-</div>
+        <div class="learn-description" id="description">-</div>
+
+        <div class="learn-examples" id="examples"></div>
+
+        <div class="learn-quiz">
+          <h3 class="quiz-title">知识测验</h3>
+          <div class="quiz-question" id="quizQuestion">-</div>
+          <div class="quiz-options" id="quizOptions"></div>
+        </div>
+      </div>
+
+      <div class="learn-actions">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevRoot()">← 上一个</button>
+        <button class="btn btn-primary" id="masterBtn" onclick="toggleMastered()">标记为已掌握</button>
+        <button class="btn btn-secondary" id="nextBtn" onclick="nextRoot()">下一个 →</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { WordRoots } from './js/wordData.js';
+    import { StorageManager } from './js/storage.js';
+
+    let currentIndex = 0;
+
+    function showFeedback(message, isSuccess) {
+      const toast = document.createElement('div');
+      toast.className = `feedback-toast ${isSuccess ? 'success' : 'error'}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 3000);
+    }
+
+    function loadRoot(index) {
+      if (index < 0 || index >= WordRoots.length) return;
+      const root = WordRoots[index];
+      currentIndex = index;
+
+      const rootName = document.getElementById('rootName');
+      const rootMeaning = document.getElementById('rootMeaning');
+      const rootOrigin = document.getElementById('rootOrigin');
+      const rootNumber = document.getElementById('rootNumber');
+      const descriptionEl = document.getElementById('description');
+      const progressText = document.getElementById('progressText');
+      const progressBar = document.getElementById('progressBar');
+
+      if (rootName) rootName.textContent = root.root;
+      if (rootMeaning) rootMeaning.textContent = root.meaning;
+      if (rootOrigin) rootOrigin.textContent = root.origin;
+      if (rootNumber) rootNumber.textContent = '#' + root.id;
+      if (descriptionEl) descriptionEl.textContent = root.description;
+      if (progressText) progressText.textContent = (index + 1) + ' / ' + WordRoots.length;
+      if (progressBar) progressBar.style.width = ((index + 1) / WordRoots.length * 100) + '%';
+
+      renderExamples(root.examples);
+      renderQuiz(root.quiz);
+      updateMasterBtn();
+      updateNavButtons();
+      StorageManager.updateProgress(index);
+    }
+
+    function renderExamples(examples) {
+      const container = document.getElementById('examples');
+      if (!container) return;
+      container.innerHTML = '';
+      examples.forEach(ex => {
+        const div = document.createElement('div');
+        div.className = 'learn-example';
+        const word = document.createElement('div');
+        word.className = 'example-word';
+        word.textContent = ex.word;
+        const meaning = document.createElement('div');
+        meaning.className = 'example-meaning';
+        meaning.textContent = ex.meaning;
+        const explanation = document.createElement('div');
+        explanation.className = 'example-explanation';
+        explanation.textContent = ex.explanation;
+        div.appendChild(word);
+        div.appendChild(meaning);
+        div.appendChild(explanation);
+        container.appendChild(div);
+      });
+    }
+
+    function renderQuiz(quiz) {
+      const questionEl = document.getElementById('quizQuestion');
+      if (questionEl) questionEl.textContent = quiz.question;
+      const optionsContainer = document.getElementById('quizOptions');
+      if (!optionsContainer) return;
+      optionsContainer.innerHTML = '';
+      quiz.options.forEach((option, idx) => {
+        const button = document.createElement('button');
+        button.className = 'quiz-option';
+        button.textContent = option;
+        button.onclick = () => checkAnswer(idx);
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    function checkAnswer(selectedIndex) {
+      const quiz = WordRoots[currentIndex].quiz;
+      const isCorrect = selectedIndex === quiz.correctAnswer;
+      const options = document.querySelectorAll('.quiz-option');
+      options.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === quiz.correctAnswer) btn.classList.add('correct');
+        else if (idx === selectedIndex && !isCorrect) btn.classList.add('wrong');
+      });
+      if (isCorrect) {
+        setTimeout(() => showFeedback('✓ 回答正确！', true), 300);
+      } else {
+        setTimeout(() => showFeedback('✗ 回答错误，正确答案是：' + quiz.options[quiz.correctAnswer], false), 300);
+      }
+    }
+
+    function updateMasterBtn() {
+      const btn = document.getElementById('masterBtn');
+      if (!btn) return;
+      const progress = StorageManager.getProgress();
+      const isMastered = progress.masteredRoots.includes(WordRoots[currentIndex].id);
+      btn.textContent = isMastered ? '✓ 已掌握' : '标记为已掌握';
+      btn.classList.toggle('mastered', isMastered);
+    }
+
+    function updateNavButtons() {
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      if (prevBtn) prevBtn.disabled = currentIndex <= 0;
+      if (nextBtn) nextBtn.disabled = currentIndex >= WordRoots.length - 1;
+    }
+
+    window.prevRoot = function() {
+      if (currentIndex > 0) loadRoot(currentIndex - 1);
+    };
+    window.nextRoot = function() {
+      if (currentIndex < WordRoots.length - 1) loadRoot(currentIndex + 1);
+    };
+    window.toggleMastered = function() {
+      const rootId = WordRoots[currentIndex].id;
+      const progress = StorageManager.getProgress();
+      if (progress.masteredRoots.includes(rootId)) {
+        StorageManager.unmarkRootAsMastered(rootId);
+        showFeedback('已取消掌握标记', false);
+      } else {
+        StorageManager.markRootAsMastered(rootId);
+        showFeedback('✓ 已标记为掌握', true);
+      }
+      updateMasterBtn();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') window.prevRoot();
+      if (e.key === 'ArrowRight') window.nextRoot();
+    });
+
+    const progress = StorageManager.getProgress();
+    const startIndex = progress.currentRootIndex || 0;
+    loadRoot(startIndex);
+  </script>
+</body>
+</html>
