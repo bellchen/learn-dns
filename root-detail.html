@@ -181,8 +181,17 @@
         }
       });
 
+      StorageManager.saveQuizResult(currentRoot.id, isCorrect);
+
       if (isCorrect) {
-        setTimeout(() => showFeedback('✓ 回答正确！', true), 300);
+        const progress = StorageManager.getProgress();
+        if (!progress.masteredRoots.includes(currentRoot.id)) {
+          StorageManager.markRootAsMastered(currentRoot.id);
+          updateMasterBtn();
+          setTimeout(() => showFeedback('✓ 回答正确！已自动标记为已掌握', true), 300);
+        } else {
+          setTimeout(() => showFeedback('✓ 回答正确！', true), 300);
+        }
       } else {
         setTimeout(() => showFeedback('✗ 回答错误，正确答案是：' + quiz.options[quiz.correctAnswer], false), 300);
       }

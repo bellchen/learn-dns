@@ -143,6 +143,7 @@
 
     function checkAnswer(selectedIndex) {
       const quiz = WordRoots[currentIndex].quiz;
+      const rootId = WordRoots[currentIndex].id;
       const isCorrect = selectedIndex === quiz.correctAnswer;
       const options = document.querySelectorAll('.quiz-option');
       options.forEach((btn, idx) => {
@@ -150,8 +151,16 @@
         if (idx === quiz.correctAnswer) btn.classList.add('correct');
         else if (idx === selectedIndex && !isCorrect) btn.classList.add('wrong');
       });
+      StorageManager.saveQuizResult(rootId, isCorrect);
       if (isCorrect) {
-        setTimeout(() => showFeedback('✓ 回答正确！', true), 300);
+        const progress = StorageManager.getProgress();
+        if (!progress.masteredRoots.includes(rootId)) {
+          StorageManager.markRootAsMastered(rootId);
+          updateMasterBtn();
+          setTimeout(() => showFeedback('✓ 回答正确！已自动标记为已掌握', true), 300);
+        } else {
+          setTimeout(() => showFeedback('✓ 回答正确！', true), 300);
+        }
       } else {
         setTimeout(() => showFeedback('✗ 回答错误，正确答案是：' + quiz.options[quiz.correctAnswer], false), 300);
       }
